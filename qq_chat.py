@@ -23,7 +23,7 @@ TOKEN = API + "/app/getAppAccessToken"
 INTENTS = 1 << 25
 LINK_ERRORS = {"304003", "40054010"}
 AUDIT_CODES = {"304023", "304024"}
-REPLY_TIMEOUT = 45
+REPLY_TIMEOUT = 150
 
 
 def status_line(message):
@@ -390,7 +390,7 @@ class QQ:
             await asyncio.gather(*workers, return_exceptions=True)
 
 async def main():
-    print("星野梦美 QQ 群连接器 · 群友名字笔记版 2026.12.11.3",flush=True)
+    print("星野梦美 QQ 群连接器 · Qwen3.5-9B 版 2026.12.11.4",flush=True)
     appid=os.getenv("QQ_BOT_APPID") or input("输入 QQ 开放平台的 AppID：").strip()
     secret=os.getenv("QQ_BOT_SECRET") or getpass("输入 AppSecret（输入时不显示）：").strip()
     if not appid or not secret: raise SystemExit("AppID 和 AppSecret 都需要填写。")

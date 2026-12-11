@@ -1,17 +1,9 @@
-import os
 import json
 import re
-import subprocess
-import sys
-import tempfile
-import threading
-from pathlib import Path
+from qwen_backend import server
 from sky_notes import retrieve
 from yumemi_role import ROLE, mixes_speakers, select_examples
 
-ROOT=Path(sys.executable if getattr(sys,"frozen",False) else __file__).resolve().parent
-MODEL_DIR=ROOT/"本地模型"
-LOCK=threading.Lock()
 TIPS=[
     (("找不到钥匙","钥匙丢了","钥匙忘放哪"),"先从最后一次用钥匙的地方往回走一遍。把刚穿过的外套、裤袋、背包小隔层翻空，再看门边和放快递的位置。你最后一次确定拿着它，是进门还是出门时？"),
     (("拖延","不想写作业","作业写不下去"),"先选一道最容易开始的题，只给自己五分钟，把题目要求和第一步写下来。五分钟后再决定要不要继续。你现在卡在读题、找思路，还是事情太多排不出顺序？"),
@@ -32,8 +24,6 @@ def short_reply(text,limit=80):
     return (head[:cut]+"。") if cut>=14 else head.rstrip("，。")+"…"
 
 def local_model(question, history, notes, preference="", nickname=""):
-    runner=MODEL_DIR/"llama-cli.exe"; model=MODEL_DIR/"model.gguf"
-    if not runner.is_file() or not model.is_file():return ""
     def clean(s):return re.sub(r"<\|[^\n]{0,64}?\|>","",s)[:800]
     detailed=bool(re.search(r"详细|展开讲|展开说|具体步骤|分步解释",question) or
                   "详细" in preference and not re.search(r"简短|简单说|一句话|不要详细|别详细", question + preference))
@@ -55,21 +45,8 @@ def local_model(question, history, notes, preference="", nickname=""):
             continue
         parts.extend([("user",clean(q)),("assistant",clean(a))])
     parts.append(("user",clean(question)))
-    prompt="".join("<|im_start|>"+role+"\n"+body+"<|im_end|>\n" for role,body in parts)+"<|im_start|>assistant\n"
-    if not LOCK.acquire(timeout=30):return ""
-    try:
-        with tempfile.TemporaryDirectory(dir=MODEL_DIR) as temp:
-            path=Path(temp)/"question.txt";path.write_text(prompt,encoding="utf-8")
-            args=[str(runner),"-m",model.name,"-f",str(path.relative_to(MODEL_DIR)),"--no-escape","-no-cnv","--no-display-prompt","--simple-io",
-                  "--special","-c","4096","-n","220" if detailed else "104","-t","6","--temp","0.55","--repeat-penalty","1.1"]
-            process=subprocess.run(args,cwd=MODEL_DIR,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
-                                   timeout=110,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-            if process.returncode:return ""
-            response=process.stdout.decode("utf-8","replace").replace("\r","").strip()
-            response=re.split(r"<\|(?:im_end|endoftext|im_start)\|>|\[end of text\]",response)[0].strip()
-            return response[:850] if detailed else short_reply(response) if response else ""
-    except (OSError,subprocess.TimeoutExpired):return ""
-    finally:LOCK.release()
+    response = server.complete(parts, detailed).strip()
+    return response[:850] if detailed else short_reply(response) if response else ""
 
 def discuss(state,msg):
     q=msg.strip(" 。，！？?!").lower()

@@ -96,4 +96,4 @@
 群 @ 消息：https://bot.q.qq.com/wiki/develop/api-v2/autogen/event/group_at_message_create.html
 群聊回复：https://bot.q.qq.com/wiki/develop/api-v2/autogen/api/v2_groups_group_openid_messages.post.html
 
-数据与组件：Open-Meteo（https://open-meteo.com/），NASA Science（https://science.nasa.gov/），Qwen2.5-1.5B-Instruct（https://ollama.com/library/qwen2.5:1.5b），llama.cpp b6000（https://github.com/ggml-org/llama.cpp/releases/tag/b6000）。模型及运行库许可位于“本地模型”目录。
+数据与组件：Open-Meteo（https://open-meteo.com/），NASA Science（https://science.nasa.gov/），Qwen3.5-9B（https://ollama.com/library/qwen3.5:9b），llama.cpp b13171（https://github.com/ggml-org/llama.cpp/releases/tag/b13171）。模型及运行库许可位于“本地模型”目录。

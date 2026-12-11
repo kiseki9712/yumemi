@@ -8,6 +8,8 @@ __pycache__/
 *.db-*
 *.log
 *.gguf
+*.part
+*.gguf.download
 *.zip
 build/
 dist/
