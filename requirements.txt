@@ -1,0 +1,3 @@
+aiohttp>=3.12,<4
+tzdata
+Pillow>=10.3
